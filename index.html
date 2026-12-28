@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090b14">
+<title>БОССФАЙТ — ХУЙНЮ</title>
+<style>
+:root{--bg:#090b14;--panel:#141a2b;--line:#2c3654;--cyan:#55e6ff;--red:#ff4568;--green:#5df0a5;--gold:#ffd36a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#25335b 0,#10162a 42%,var(--bg) 78%);color:#f4f7ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100svh;overflow-x:hidden}
+main{max-width:760px;margin:auto;padding:18px 14px calc(24px + env(safe-area-inset-bottom))}
+header{text-align:center;margin:6px 0 18px}
+h1{font-size:clamp(28px,8vw,48px);letter-spacing:3px;margin:0;font-weight:1000;text-shadow:0 0 24px #55e6ff55}
+.sub{color:#aab5d1;font-size:13px;margin-top:4px}
+.panel{background:linear-gradient(145deg,#19223aee,#101729ee);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 12px 35px #0005}
+h2{font-size:17px;margin:0 0 12px}
+input{width:100%;background:#080e1d;border:1px solid #3b4a70;border-radius:12px;padding:14px;color:white;font-size:17px;outline:none}
+button{border:0;border-radius:12px;padding:14px 16px;font-size:15px;font-weight:850;color:#07101c;background:linear-gradient(135deg,#7af0ff,#4bb8ff);width:100%;cursor:pointer;touch-action:manipulation}
+button.secondary{background:#293653;color:#eaf1ff;border:1px solid #46577e}
+button.danger{background:linear-gradient(135deg,#ff8090,#ff4568);color:#25050d}
+button:disabled{opacity:.4}
+.row{display:flex;gap:9px}.row>*{flex:1;min-width:0}
+.small{font-size:12px;color:#aab5d1;line-height:1.5}
+.status{padding:10px 12px;background:#0b1222;border:1px solid #293653;border-radius:10px;color:#b8c8e9;font-size:13px;margin-top:10px;min-height:40px}
+.hidden{display:none!important}
+.arena{text-align:center;position:relative;overflow:hidden}
+.boss{font-size:clamp(60px,18vw,105px);line-height:1.2;filter:drop-shadow(0 0 20px #ff456855);margin:8px 0}
+.bossname{font-weight:1000;font-size:25px;letter-spacing:2px;color:#ff718b}
+.hpwrap{height:17px;background:#351827;border:1px solid #78314b;border-radius:99px;overflow:hidden;margin:8px 0}
+.hp{height:100%;width:100%;background:linear-gradient(90deg,#ff345f,#ff8a67);transition:width .2s}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:#0b1222;border:1px solid #293653;border-radius:12px;padding:10px;text-align:left}
+.stat b{display:block;font-size:19px}.stat span{font-size:11px;color:#aab5d1}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.player{background:#0b1222;border:1px solid #293653;border-radius:12px;padding:11px;text-align:left}
+.player strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player .mini{height:8px;background:#293047;border-radius:20px;margin-top:7px;overflow:hidden}
+.player .mini i{display:block;height:100%;background:var(--green);width:100%}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions button{min-height:68px;font-size:18px}
+.actions .attack{background:linear-gradient(135deg,#ff8797,#ff4568);color:#2b0710}
+.actions .dodge{background:linear-gradient(135deg,#ffe28b,#ffb64b);color:#281900}
+.log{max-height:120px;overflow:auto;font-size:12px;color:#b9c7e3;line-height:1.6}
+footer{text-align:center;color:#667493;font-size:11px;margin:18px 0}
+@media(min-width:600px){main{padding-top:28px}.panel{padding:20px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>BOSS FIGHT</h1><div class="sub">ОНЛАЙН-КООПЕРАТИВ • 2 ИГРОКА • iPHONE / SAFARI</div></header>
+
+<section id="lobby">
+ <div class="panel">
+  <h2>⚔️ Создать комнату</h2>
+  <input id="myName" maxlength="16" placeholder="Твой ник" value="Игрок 1">
+  <div style="height:10px"></div>
+  <button id="createBtn">СОЗДАТЬ КОМНАТУ С ДРУГОМ</button>
+  <div style="height:9px"></div>
+  <button class="secondary" id="soloBtn">ИГРАТЬ В ОДИНОЧКУ</button>
+  <div class="small" style="margin-top:8px">Можно играть одному или создать комнату для друга. Создатель комнаты становится хостом.</div>
+ </div>
+ <div class="panel">
+  <h2>🔗 Присоединиться к другу</h2>
+  <input id="joinName" maxlength="16" placeholder="Твой ник" value="Игрок 2">
+  <div style="height:9px"></div>
+  <input id="roomCode" autocomplete="off" autocapitalize="none" placeholder="Вставь код комнаты">
+  <div style="height:10px"></div>
+  <button class="secondary" id="joinBtn">ПРИСОЕДИНИТЬСЯ</button>
+ </div>
+ <div id="lobbyStatus" class="status">Готово к подключению. Оба игрока должны открыть эту страницу.</div>
+</section>
+
+<section id="waiting" class="hidden">
+ <div class="panel" style="text-align:center">
+  <h2>Комната создана</h2>
+  <div class="small">Отправь этот код другу:</div>
+  <div id="codeView" style="font-size:23px;font-weight:900;letter-spacing:1px;word-break:break-all;margin:12px 0;color:var(--cyan)"></div>
+  <button class="secondary" id="copyBtn">СКОПИРОВАТЬ КОД</button>
+  <div id="waitStatus" class="status">Ждём второго игрока…</div>
+  <div style="height:10px"></div>
+  <button class="danger" id="cancelBtn">ВЫЙТИ ИЗ КОМНАТЫ</button>
+ </div>
+</section>
+
+<section id="game" class="hidden">
+ <div class="panel arena">
+  <div class="small">ГЛАВНЫЙ БОСС</div>
+  <div class="boss">👹</div>
+  <div class="bossname">ХУЙНЮ</div>
+  <div class="hpwrap"><div class="hp" id="bossHp"></div></div>
+  <div class="small" id="bossHpText">Здоровье босса: 1000 / 1000</div>
+  <div class="stats">
+   <div class="stat"><span>НАНЕСЕНО УРОНА</span><b id="myDamage">0</b></div>
+   <div class="stat"><span>СТАТУС</span><b id="gameStatus">БОЙ</b></div>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>👥 Команда</h2>
+  <div class="players" id="players"></div>
+ </div>
+ <div class="panel">
+  <h2>🎮 Управление</h2>
+  <div class="actions">
+   <button class="attack" id="attackBtn">⚔️ АТАКА</button>
+   <button class="dodge" id="dodgeBtn">💨 УКЛОНИТЬСЯ</button>
+  </div>
+  <div class="small" style="margin-top:10px">Атака наносит урон боссу. Уклонение помогает избежать следующего удара босса. Кнопки рассчитаны на сенсорный экран.</div>
+ </div>
+ <div class="panel"><h2>📜 События боя</h2><div class="log" id="log">Вы вступили в бой…</div></div>
+ <button class="danger" id="leaveBtn">ПОКИНУТЬ БОЙ</button>
+</section>
+<footer>Для игры нужны интернет и открытая страница у обоих игроков. Версия 1.0</footer>
+</main>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const lobby=$('lobby'),waiting=$('waiting'),game=$('game');
+let peer=null,conn=null,isHost=false,connected=false,soloMode=false,roomId='',myId='',myName='Игрок',players={},bossHP=1000,myDamage=0,invulnerableUntil=0,bossTimer=null,logLines=[];
+const MAX_HP=100,MAX_BOSS=1000;
+function show(which){lobby.classList.toggle('hidden',which!=='lobby');waiting.classList.toggle('hidden',which!=='waiting');game.classList.toggle('hidden',which!=='game')}
+function status(s){$('lobbyStatus').textContent=s}
+function waitStatus(s){$('waitStatus').textContent=s}
+function addLog(s){logLines.unshift(s);logLines=logLines.slice(0,8);$('log').innerHTML=logLines.map(x=>'• '+escapeHtml(x)).join('<br>')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function send(msg){if(conn&&conn.open){try{conn.send(msg)}catch(e){}}}
+function snapshot(){return {type:'state',players,bossHP,phase:bossHP<=0?'win':'fight'}}
+function broadcast(){if(conn&&conn.open)send(snapshot());render()}
+function render(){
+ $('bossHp').style.width=Math.max(0,bossHP/MAX_BOSS*100)+'%';
+ $('bossHpText').textContent=`Здоровье босса: ${Math.max(0,bossHP)} / ${MAX_BOSS}`;
+ $('myDamage').textContent=myDamage;
+ $('gameStatus').textContent=bossHP<=0?'ПОБЕДА':'БОЙ';
+ $('players').innerHTML=Object.values(players).map(p=>`<div class="player"><strong>${escapeHtml(p.name)}${p.id===myId?' (ты)':''}</strong><div class="small">${p.hp} HP · ${p.damage||0} урона ${p.dodging?'· уклоняется':''}</div><div class="mini"><i style="width:${Math.max(0,p.hp)}%"></i></div></div>`).join('');
+ $('attackBtn').disabled=bossHP<=0||!connected||players[myId]?.hp<=0;
+ $('dodgeBtn').disabled=bossHP<=0||!connected||players[myId]?.hp<=0;
+}
+function enterGame(){show('game');connected=true;render();addLog(soloMode?'Ты вышел один на бой с боссом!':'Оба игрока подключены. Босс приближается!');if(isHost||soloMode)startBoss()}
+function startBoss(){clearInterval(bossTimer);bossTimer=setInterval(()=>{
+ if(!connected||bossHP<=0)return;
+ const alive=Object.values(players).filter(p=>p.hp>0);
+ if(!alive.length){addLog('Команда проиграла.');clearInterval(bossTimer);return}
+ const target=alive[Math.floor(Math.random()*alive.length)];
+ if(target.dodging){target.dodging=false;addLog(target.name+' уклонился от удара босса!')}
+ else{target.hp=Math.max(0,target.hp-12);addLog('Босс ударил '+target.name+' (-12 HP)')}
+ broadcast();
+},4200)}
+function hostHandle(msg){
+ if(!msg||typeof msg!=='object')return;
+ if(msg.type==='join'){
+  if(Object.keys(players).length>=2){conn.send({type:'full'});return}
+  players[msg.id]={id:msg.id,name:String(msg.name||'Игрок 2').slice(0,16),hp:MAX_HP,damage:0,dodging:false};
+  conn.send({type:'welcome',id:myId,state:snapshot()});
+  addLog(players[msg.id].name+' присоединился к бою.');enterGame();broadcast();
+ }else if(msg.type==='action'&&players[msg.id]&&bossHP>0){
+  const p=players[msg.id];if(p.hp<=0)return;
+  if(msg.action==='attack'){const dmg=25;p.damage+=dmg;bossHP=Math.max(0,bossHP-dmg);if(msg.id===myId)myDamage+=dmg;addLog(p.name+' атаковал босса (-'+dmg+')');}
+  if(msg.action==='dodge'){p.dodging=true;addLog(p.name+' готовится уклониться');}
+  broadcast();
+ }
+}
+function connectHost(){
+ peer=new Peer(undefined,{debug:1});
+ peer.on('open',id=>{
+  myId=id;roomId=id;isHost=true;
+  players[myId]={id:myId,name:myName,hp:MAX_HP,damage:0,dodging:false};
+  $('codeView').textContent=roomId;show('waiting');waitStatus('Комната готова. Отправь код другу.');
+ });
+ peer.on('connection',c=>{
+  if(conn&&conn.open){c.close();return}
+  conn=c;setupHostConn(c);
+ });
+ peer.on('error',e=>{status('Ошибка соединения: '+(e.type||e.message||'неизвестно')+'. Попробуй обновить страницу.');if(waiting.classList.contains('hidden'))show('lobby')});
+}
+function setupHostConn(c){
+ c.on('open',()=>{waitStatus('Друг подключился! Подготовка боя…')});
+ c.on('data',hostHandle);
+ c.on('close',()=>{connected=false;clearInterval(bossTimer);if(bossHP>0){waitStatus('Связь с другом потеряна. Он может попробовать подключиться снова.');show('waiting')}});
+ c.on('error',()=>waitStatus('Ошибка связи. Попробуйте подключиться снова.'));
+}
+function connectGuest(code){
+ peer=new Peer(undefined,{debug:1});
+ peer.on('open',id=>{
+  myId=id;conn=peer.connect(code,{reliable:true});
+  const timeout=setTimeout(()=>{if(!connected){status('Не удалось подключиться. Проверь код и попробуйте ещё раз.');show('lobby');cleanup()}},12000);
+  conn.on('open',()=>{clearTimeout(timeout);conn.send({type:'join',id:myId,name:myName});status('Подключено к комнате!')});
+  conn.on('data',msg=>{
+   if(msg.type==='full'){status('Комната уже заполнена.');show('lobby');cleanup();return}
+   if(msg.type==='welcome'){isHost=false;players=msg.state.players;bossHP=msg.state.bossHP;players[myId]={id:myId,name:myName,hp:MAX_HP,damage:0,dodging:false};enterGame();render()}
+   if(msg.type==='state'){players=msg.players;bossHP=msg.bossHP;render()}
+  });
+  conn.on('close',()=>{connected=false;addLog('Соединение с хостом потеряно.');$('gameStatus').textContent='СВЯЗЬ ПОТЕРЯНА'});
+  conn.on('error',()=>{clearTimeout(timeout);status('Ошибка подключения. Проверь код и интернет.');show('lobby');cleanup()});
+ });
+ peer.on('error',e=>{status('Не удалось найти комнату: '+(e.type||'ошибка сети'));show('lobby');cleanup()});
+}
+function cleanup(){clearInterval(bossTimer);try{if(conn)conn.close()}catch(e){}try{if(peer)peer.destroy()}catch(e){}peer=null;conn=null;connected=false;isHost=false;soloMode=false;players={};bossHP=MAX_BOSS;myDamage=0}
+$('createBtn').onclick=()=>{soloMode=false;myName=$('myName').value.trim()||'Игрок 1';status('Создаём комнату…');connectHost()};
+$('soloBtn').onclick=()=>{cleanup();soloMode=true;isHost=false;myName=$('myName').value.trim()||'Игрок';myId='solo-player';players={[myId]:{id:myId,name:myName,hp:MAX_HP,damage:0,dodging:false}};bossHP=MAX_BOSS;myDamage=0;logLines=[];enterGame()};
+$('joinBtn').onclick=()=>{myName=$('joinName').value.trim()||'Игрок 2';const code=$('roomCode').value.trim();if(!code){status('Сначала вставь код комнаты.');return}status('Подключаемся…');connectGuest(code)};
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(roomId);waitStatus('Код скопирован! Отправь его другу.')}catch(e){waitStatus('Не удалось скопировать. Выдели код и скопируй вручную.')}};
+$('cancelBtn').onclick=$('leaveBtn').onclick=()=>{cleanup();show('lobby');status('Ты вышел из комнаты.')};
+$('attackBtn').onclick=()=>{if(!connected)return;if(soloMode||isHost){hostHandle({type:'action',id:myId,action:'attack'})}else send({type:'action',id:myId,action:'attack'})};
+$('dodgeBtn').onclick=()=>{if(!connected)return;if(soloMode||isHost){hostHandle({type:'action',id:myId,action:'dodge'})}else send({type:'action',id:myId,action:'dodge'})};
+})();
+</script>
+</body>
+</html>
